@@ -1,6 +1,6 @@
 ﻿# Checks passed: FlashlineTV (flashlinetv.shop)
 
-Date: 2026-12-06 (re-run after the copy rewrite, the "best" SEO update and the flat design / pricing table change)
+Date: 2026-12-06 (re-run after replacing the pricing table with side-by-side plan cards)
 Brand string used: FlashlineTV
 
 - npm run build: Compiled successfully (33 pages)

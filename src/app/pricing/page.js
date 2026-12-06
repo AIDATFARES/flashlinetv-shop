@@ -38,7 +38,7 @@ export default function PricingPage() {
       <section className="section" id="all-plans" aria-labelledby="all-title">
         <div className="container">
           <SectionHead eyebrow="All plans" title="FlashlineTV plans for 1, 2 or 3 screens" id="all-title">
-            Switch the number of screens and all prices update at once. A two-screen plan costs 10% less than two separate one-screen plans.
+            Use the switch to see prices for 1, 2 or 3 screens. A two-screen plan costs 10% less than two separate one-screen plans.
           </SectionHead>
           <Pricing syncUrl planHeading="h3" />
         </div>

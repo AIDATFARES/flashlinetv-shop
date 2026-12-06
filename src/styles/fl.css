@@ -533,3 +533,21 @@ fieldset { min-width: 0; }
 .ptable__note { margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 600px) { .ptable { font-size: 0.88rem; } .ptable th, .ptable td { padding: 10px 10px; } .ptable tbody th { min-width: 96px; } }
 .js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+/* Plan cards */
+.pcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.pcard { position: relative; display: flex; flex-direction: column; padding: 28px 24px 24px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--panel); }
+.pcard--star { border: 2px solid var(--c1); background: var(--panel-2); }
+.pcard__badge { position: absolute; top: -14px; left: 24px; padding: 4px 12px; border-radius: var(--r-pill); background: var(--c1); color: var(--ink); font-size: 0.78rem; font-weight: 700; }
+.pcard__name { margin: 0 0 4px; font-size: 1.35rem; }
+.pcard__screens { margin: 0 0 16px; color: var(--muted); }
+.pcard__price { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.pcard__amount { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: 1.1; }
+.pcard__was { color: var(--muted); }
+.pcard__pm { margin: 6px 0 0; color: var(--text-2); font-size: 0.95rem; }
+.pcard__save { margin: 10px 0 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); color: var(--c3); font-weight: 600; font-size: 0.9rem; }
+.pcard__list { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; flex: 1; }
+.pcard__list li { display: flex; gap: 10px; align-items: flex-start; color: var(--text-2); font-size: 0.93rem; line-height: 1.4; }
+.pcard__list svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; color: var(--c2); }
+.pcard__form { display: block; margin-top: 10px; padding: 10px 4px; text-align: center; font-size: 0.9rem; text-decoration: underline; color: var(--text-2); }
+@media (max-width: 960px) { .pcards { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; } }

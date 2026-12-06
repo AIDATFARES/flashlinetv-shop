@@ -150,41 +150,16 @@ export function PlanFinder({ syncUrl = false, headingLevel: H = 'h3' }) {
 }
 
 /**
- * Plain comparison table: plans as columns, features as rows, an order button
- * under every plan. A screens switch above changes the prices.
+ * Plan cards side by side (stacked on phones): one card per plan length, a
+ * screens switch above changes the prices.
  */
-export default function Pricing({ syncUrl = false }) {
+export default function Pricing({ syncUrl = false, planHeading: H = 'h3' }) {
   const [devices, setDevices] = useState(pricingConfig.defaultDevices);
   const durations = activeDurations();
   useUrlSync(syncUrl, devices, setDevices);
 
-  const money = (d) => formatMoney(getPrice(devices, d.id).price);
-  const perMonth = (d) => {
-    const p = getPrice(devices, d.id).price;
-    return p == null ? null : formatMoney(Math.round((p / d.months) * 100) / 100);
-  };
-  const waLink = (d) => {
-    const total = money(d);
-    return whatsappUrl(total ? whatsappMessages.planPrice(d.label, devices, total) : whatsappMessages.plan(d.label, devices));
-  };
-
-  const rows = [
-    { label: 'Duration', cell: (d) => `${d.months} months` },
-    { label: 'Screens at once', cell: () => `${devices}` },
-    { label: 'Live channels', cell: () => `${facts.channelCount.toLocaleString('en-US')}+` },
-    { label: 'Movies & series (VOD)', cell: () => `${facts.vodCount.toLocaleString('en-US')}+` },
-    { label: 'Picture quality', cell: () => '4K & Full HD' },
-    { label: 'TV guide (EPG)', cell: () => (facts.epgAvailable ? 'Included' : 'Ask us') },
-    { label: 'Devices', cell: () => 'TV, stick, MAG, phone, PC, Mac' },
-    { label: 'Free trial', cell: () => (facts.freeTrial ? 'On request' : 'Ask us') },
-    { label: 'Refund', cell: () => `${facts.refundWindowDays}-day window for technical faults` },
-    { label: 'Support', cell: () => `${facts.supportHours} on WhatsApp` },
-    { label: 'Price per month', cell: (d) => perMonth(d) ?? 'On request', strong: true },
-    { label: 'Total price', cell: (d) => money(d) ?? 'On request', strong: true, big: true },
-  ];
-
   return (
-    <div className="ptable-wrap">
+    <div className="pcards-wrap">
       <div className="rows-switch">
         <span className="rows-switch__label">Prices for how many screens?</span>
         <Segmented
@@ -196,48 +171,55 @@ export default function Pricing({ syncUrl = false }) {
         />
       </div>
       <p className="sr-only" aria-live="polite">Prices shown for {screensLabel(devices)}.</p>
-      <div className="table-wrap ptable__scroll" tabIndex={0} role="region" aria-label={`FlashlineTV plans compared, ${screensLabel(devices)}`}>
-        <table className="ptable">
-          <caption className="sr-only">FlashlineTV plans for {screensLabel(devices)}, compared by length</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="ptable__corner"><span className="sr-only">Feature</span></th>
-              {durations.map((d) => (
-                <th scope="col" key={d.id} className={pricingConfig.highlightedDuration === d.id ? 'is-star' : ''}>
-                  <span className="ptable__name">{d.label}</span>
-                  {pricingConfig.badges[d.id] && <span className="ptable__badge">{pricingConfig.badges[d.id]}</span>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row">{r.label}</th>
-                {durations.map((d) => (
-                  <td key={d.id} className={`${pricingConfig.highlightedDuration === d.id ? 'is-star' : ''}${r.strong ? ' is-strong' : ''}${r.big ? ' is-big' : ''}`}>
-                    {r.cell(d)}
-                  </td>
+      <div className="pcards">
+        {durations.map((d) => {
+          const { price } = getPrice(devices, d.id);
+          const total = formatMoney(price);
+          const discount = getDiscount(devices, d.id);
+          const saving = savingsVsShortest(devices, d.id);
+          const pm = price != null ? formatMoney(Math.round((price / d.months) * 100) / 100) : null;
+          const star = pricingConfig.highlightedDuration === d.id;
+          const badge = pricingConfig.badges[d.id];
+          const wa = total ? whatsappMessages.planPrice(d.label, devices, total) : whatsappMessages.plan(d.label, devices);
+          const perks = [
+            `${d.months} months of service`,
+            screensLabel(devices) + ' at the same time',
+            `${facts.channelCount.toLocaleString('en-US')}+ live channels`,
+            `${facts.vodCount.toLocaleString('en-US')}+ movies & series (VOD)`,
+            '4K & Full HD quality',
+            facts.epgAvailable ? 'EPG TV guide included' : null,
+            'Smart TV, Fire TV, MAG, phone, PC & Mac',
+            facts.freeTrial ? 'Free trial on request' : null,
+            `${facts.refundWindowDays}-day refund window for technical faults`,
+            `${facts.supportHours} WhatsApp support`,
+          ].filter(Boolean);
+          return (
+            <article key={d.id} className={`pcard${star ? ' pcard--star' : ''}`} aria-label={`${d.label} plan, ${screensLabel(devices)}`}>
+              {badge && <span className="pcard__badge">{badge}</span>}
+              <H className="pcard__name">{d.label}</H>
+              <p className="pcard__screens">{screensLabel(devices)}</p>
+              <p className="pcard__price">
+                <span className="pcard__amount">{total ?? 'On request'}</span>
+                {discount && <s className="pcard__was">{formatMoney(discount.compareAt)}</s>}
+              </p>
+              {pm && <p className="pcard__pm">{pm} per month · {total} total</p>}
+              <p className="pcard__save">
+                {discount ? `10% off, you save ${formatMoney(discount.saved)}` : saving ? `Save ${saving.pct}% vs the ${saving.baseMonths}-month plan` : 'Lowest first payment'}
+              </p>
+              <ul className="pcard__list">
+                {perks.map((p) => (
+                  <li key={p}><Icon name="check" /> <span>{p}</span></li>
                 ))}
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Order</th>
-              {durations.map((d) => (
-                <td key={d.id} className={pricingConfig.highlightedDuration === d.id ? 'is-star' : ''}>
-                  <a className="btn btn--primary btn--block" href={waLink(d)} target="_blank" rel="noopener noreferrer">
-                    Order<span className="sr-only"> {d.label} for {screensLabel(devices)} on WhatsApp (opens in a new tab)</span>
-                  </a>
-                  <Link href={`/order/?plan=${d.id}&devices=${devices}`} className="ptable__form">
-                    Use the form<span className="sr-only"> for {d.label}, {screensLabel(devices)}</span>
-                  </Link>
-                </td>
-              ))}
-            </tr>
-          </tfoot>
-        </table>
+              </ul>
+              <a className={`btn ${star ? 'btn--primary' : 'btn--secondary'} btn--block`} href={whatsappUrl(wa)} target="_blank" rel="noopener noreferrer">
+                Order {d.label}<span className="sr-only"> for {screensLabel(devices)} on WhatsApp (opens in a new tab)</span>
+              </a>
+              <Link href={`/order/?plan=${d.id}&devices=${devices}`} className="pcard__form">
+                Use the form<span className="sr-only"> for {d.label}, {screensLabel(devices)}</span>
+              </Link>
+            </article>
+          );
+        })}
       </div>
       <p className="ptable__note">
         Two screens cost 10% less than two separate single-screen plans. Longer plans cost less per month. No payment is taken on this website: the team confirms the price and activation with you on WhatsApp.
