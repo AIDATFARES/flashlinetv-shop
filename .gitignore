@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env*
+!.env.example
+.vercel
+*.pem
+*.key
+*.p12
+*.pfx
+secrets*
+.secrets/
+design-shots/
+npm-debug.log*
+.DS_Store
+Thumbs.db
